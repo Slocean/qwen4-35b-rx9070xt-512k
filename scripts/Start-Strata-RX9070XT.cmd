@@ -10,6 +10,7 @@ set "STRATA_COMPONENTS_DIR=%STRATA_HOME%\components"
 set "STRATA_INSTALL_DIR=%STRATA_HOME%\install"
 set "STRATA_MODELS_DIR=%STRATA_HOME%\models"
 set "STRATA_SOURCE=modelscope"
+set "STRATA_PORT=2500"
 
 :: RX 9070 XT stability & performance environment flags
 set "STRATA_ATTN_LANECELL=0"
@@ -38,7 +39,7 @@ echo   [5] Show Strata server status
 echo   [6] Stop running Strata server
 echo   [0] Exit
 echo.
-echo   API: http://127.0.0.1:8080/v1   Web UI: http://127.0.0.1:8080/
+echo   API: http://127.0.0.1:%STRATA_PORT%/v1   Web UI: http://127.0.0.1:%STRATA_PORT%/
 echo ============================================================
 set "choice="
 set /p "choice=Select an option and press Enter: "
@@ -60,7 +61,7 @@ goto menu
 echo.
 echo Starting Qwen4-35B-A3B (512K Coding / Long Context)...
 set "STRATA_ARENA_PIN_GIB=7"
-call "%STRATA_CMD%" launch --model ud-iq3_xxs --family qwen4-35b-a3b --data-dir "%STRATA_MODELS_DIR%" --context 512k --kv k8v4 --vision off --mtp on --tune skip --access local --port 8080 --set prefill=2048 --set kv-resident=20480 --set pcie-frac=0.20 --set conversation-cache-mib=256 --set vram-reserve-mib=1280 --set STRATA_ATTN_LANECELL=0 --set STRATA_PREFILL_CPU_SHARE=0 --set STRATA_PREFILL_WARM=0 --set STRATA_HIP_WMMA=1 --set STRATA_HIPBLASLT_TABLE=on --set STRATA_ARENA_PIN_GIB=7 --save-preset "Qwen4-IQ3_XXS-512K" --restart --yes
+call "%STRATA_CMD%" launch --model ud-iq3_xxs --family qwen4-35b-a3b --data-dir "%STRATA_MODELS_DIR%" --context 512k --kv k8v4 --vision off --mtp on --tune skip --access local --port %STRATA_PORT% --set prefill=2048 --set kv-resident=20480 --set pcie-frac=0.20 --set conversation-cache-mib=256 --set vram-reserve-mib=1280 --set STRATA_ATTN_LANECELL=0 --set STRATA_PREFILL_CPU_SHARE=0 --set STRATA_PREFILL_WARM=0 --set STRATA_HIP_WMMA=1 --set STRATA_HIPBLASLT_TABLE=on --set STRATA_ARENA_PIN_GIB=7 --save-preset "Qwen4-IQ3_XXS-512K" --restart --yes
 pause
 goto menu
 
@@ -68,7 +69,7 @@ goto menu
 echo.
 echo Starting Qwen4-35B-A3B (256K Balanced / Tuned)...
 set "STRATA_ARENA_PIN_GIB="
-call "%STRATA_CMD%" launch --model ud-iq3_xxs --family qwen4-35b-a3b --data-dir "%STRATA_MODELS_DIR%" --context 256k --kv int8 --vision off --mtp on --tune skip --access local --port 8080 --set prefill=3072 --set kv-resident=20480 --set pcie-frac=0.20 --set conversation-cache-mib=512 --set vram-reserve-mib=1280 --set STRATA_ATTN_LANECELL=0 --set STRATA_PREFILL_CPU_SHARE=0 --set STRATA_PREFILL_WARM=0 --set STRATA_HIP_WMMA=1 --set STRATA_HIPBLASLT_TABLE=on --save-preset "Qwen4-IQ3_XXS-256K" --restart --yes
+call "%STRATA_CMD%" launch --model ud-iq3_xxs --family qwen4-35b-a3b --data-dir "%STRATA_MODELS_DIR%" --context 256k --kv int8 --vision off --mtp on --tune skip --access local --port %STRATA_PORT% --set prefill=3072 --set kv-resident=20480 --set pcie-frac=0.20 --set conversation-cache-mib=512 --set vram-reserve-mib=1280 --set STRATA_ATTN_LANECELL=0 --set STRATA_PREFILL_CPU_SHARE=0 --set STRATA_PREFILL_WARM=0 --set STRATA_HIP_WMMA=1 --set STRATA_HIPBLASLT_TABLE=on --save-preset "Qwen4-IQ3_XXS-256K" --restart --yes
 pause
 goto menu
 
@@ -76,7 +77,7 @@ goto menu
 echo.
 echo Starting Qwen4-35B-A3B (128K Fast / Low-RAM)...
 set "STRATA_ARENA_PIN_GIB="
-call "%STRATA_CMD%" launch --model ud-iq3_xxs --family qwen4-35b-a3b --data-dir "%STRATA_MODELS_DIR%" --context 128k --kv int8 --vision off --mtp on --tune skip --access local --port 8080 --set pcie-frac=0.20 --set conversation-cache-mib=512 --set vram-reserve-mib=1280 --set STRATA_ATTN_LANECELL=0 --set STRATA_PREFILL_CPU_SHARE=0 --set STRATA_PREFILL_WARM=0 --set STRATA_HIP_WMMA=1 --set STRATA_HIPBLASLT_TABLE=on --save-preset "Qwen4-IQ3_XXS-128K" --restart --yes
+call "%STRATA_CMD%" launch --model ud-iq3_xxs --family qwen4-35b-a3b --data-dir "%STRATA_MODELS_DIR%" --context 128k --kv int8 --vision off --mtp on --tune skip --access local --port %STRATA_PORT% --set pcie-frac=0.20 --set conversation-cache-mib=512 --set vram-reserve-mib=1280 --set STRATA_ATTN_LANECELL=0 --set STRATA_PREFILL_CPU_SHARE=0 --set STRATA_PREFILL_WARM=0 --set STRATA_HIP_WMMA=1 --set STRATA_HIPBLASLT_TABLE=on --save-preset "Qwen4-IQ3_XXS-128K" --restart --yes
 pause
 goto menu
 
@@ -84,7 +85,7 @@ goto menu
 echo.
 echo Starting Qwen4-35B-A3B (256K + CPU Vision)...
 set "STRATA_ARENA_PIN_GIB="
-call "%STRATA_CMD%" launch --model ud-iq3_xxs --family qwen4-35b-a3b --data-dir "%STRATA_MODELS_DIR%" --context 256k --kv int8 --vision cpu --mtp on --tune skip --access local --port 8080 --set prefill=3072 --set kv-resident=20480 --set pcie-frac=0.20 --set conversation-cache-mib=512 --set vram-reserve-mib=1280 --set STRATA_ATTN_LANECELL=0 --set STRATA_PREFILL_CPU_SHARE=0 --set STRATA_PREFILL_WARM=0 --set STRATA_HIP_WMMA=1 --set STRATA_HIPBLASLT_TABLE=on --save-preset "Qwen4-IQ3_XXS-256K-Vision" --restart --yes
+call "%STRATA_CMD%" launch --model ud-iq3_xxs --family qwen4-35b-a3b --data-dir "%STRATA_MODELS_DIR%" --context 256k --kv int8 --vision cpu --mtp on --tune skip --access local --port %STRATA_PORT% --set prefill=3072 --set kv-resident=20480 --set pcie-frac=0.20 --set conversation-cache-mib=512 --set vram-reserve-mib=1280 --set STRATA_ATTN_LANECELL=0 --set STRATA_PREFILL_CPU_SHARE=0 --set STRATA_PREFILL_WARM=0 --set STRATA_HIP_WMMA=1 --set STRATA_HIPBLASLT_TABLE=on --save-preset "Qwen4-IQ3_XXS-256K-Vision" --restart --yes
 pause
 goto menu
 

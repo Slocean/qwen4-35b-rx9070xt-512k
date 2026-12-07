@@ -36,7 +36,7 @@
  "arch": "qwen4exp_q4_lite",
  "log": "<STRATA_LAUNCH_DIR>\\qwen4-iq3_xxs-256k.engine.log",
  "lib_dirs": [],
- "port": 8080,
+ "port": 2500,
  "drafting": "off",
  "effort": "high",
  "thinking": "on",
