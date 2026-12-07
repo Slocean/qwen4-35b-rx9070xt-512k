@@ -76,4 +76,4 @@ All runs: greedy sampling (`temperature=0.0`), `reasoning_effort=off`, `mtp-rt` 
 - [`configs/qwen4-iq3_xxs-512k.json`](configs/qwen4-iq3_xxs-512k.json): Sanitized `512K` (`k8v4`) config template.
 - [`configs/qwen4-iq3_xxs-256k.json`](configs/qwen4-iq3_xxs-256k.json): Sanitized `256K` (`int8`) config template.
 - [`configs/qwen4-iq3_xxs-128k.json`](configs/qwen4-iq3_xxs-128k.json): Sanitized `128K` (`int8`) config template.
-- [`scripts/Start-Strata-RX9070XT.cmd`](scripts/Start-Strata-RX9070XT.cmd): Interactive Windows CMD menu launcher (`512K` / `256K` / `128K` / `256K+Vision` / status / stop).
+- [`scripts/Start-AI.cmd`](scripts/Start-AI.cmd): Unified Windows CMD menu launcher (`512K` / `256K` / `128K` / `256K+Vision` on port `2500`, optional ComfyUI/LM Studio shortcuts, status, and stop).

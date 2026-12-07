@@ -88,4 +88,4 @@
 - [`configs/qwen4-iq3_xxs-512k.json`](configs/qwen4-iq3_xxs-512k.json)：`512K`（`k8v4`）脱敏配置模板
 - [`configs/qwen4-iq3_xxs-256k.json`](configs/qwen4-iq3_xxs-256k.json)：`256K`（`int8`）脱敏配置模板
 - [`configs/qwen4-iq3_xxs-128k.json`](configs/qwen4-iq3_xxs-128k.json)：`128K`（`int8`）脱敏配置模板
-- [`scripts/Start-Strata-RX9070XT.cmd`](scripts/Start-Strata-RX9070XT.cmd)：Windows 交互式数字菜单启动脚本（默认将 `<STRATA_HOME>` 指向 `D:\Strata`，使用前按本机路径修改开头变量即可）
+- [`scripts/Start-AI.cmd`](scripts/Start-AI.cmd)：Windows 交互式数字菜单启动脚本（内置 `512K` / `256K` / `128K` / `256K+视觉` 全套最新调优参数与 `2500` 端口，并保留 ComfyUI / LM Studio、状态查看与停止入口，按本机路径修改开头变量即可）
