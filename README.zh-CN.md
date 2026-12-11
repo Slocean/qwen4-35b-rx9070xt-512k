@@ -62,6 +62,10 @@
 | **512K (`k8v4`)** | 18.1 s | 5,633 槽 (7.26 GiB) | **112.5 tok/s** | **404K**：**1,527.1 tok/s**（264.7 s） | **82.3 tok/s** | **0.241 s** 首字 / **88.4 tok/s** |
 | **256K (`int8`)** | 15–18 s | 6,118 槽 (7.89 GiB) | **130.1–133.7 tok/s** | **177K**：**1,501.4 tok/s**（117.8 s）<br>**202K** (`spec=4`)：**1,495.0 tok/s**（135.2 s） | **106.4–111.0 tok/s** | **0.195 s** 首字 / **102.4 tok/s** |
 | **128K (`int8`)** | 16.1 s | 6,077 槽 (7.84 GiB) | **117.1–130.0 tok/s** | **101K**：**2,244.9 tok/s**（45.0 s） | **113.7 tok/s** | — |
+| **UD-IQ4_XS 256K (`int8`)** | ~20 s | 4,382 槽 (6.95 GiB) | **88.0 tok/s** | **43K**：**1,493.8 tok/s**<br>**188K**：**1,614.6 tok/s**（117.5 s） | **88.0–94.6 tok/s** | **1.197 s** 全程 / **109.4 tok/s** |
+| **UD-IQ4_XS 512K (`k8v4`)** | ~22 s | 4,174 槽 (6.62 GiB) | **90.7 tok/s** | **352K**：**1,067.1 tok/s**（330.4 s） | **67.9 tok/s** | — |
+
+> **32GB 内存升级 `UD-IQ4_XS`（更高精度 Q4，引擎 `0.1.76`）关键调优**：`UD-IQ4_XS` 的专家区需要 `23.25 GiB`，默认 `STRATA_RAM_KEEP_GIB=7` 会拒绝分配内存区而退回到 SSD 无缓冲直读（仅 `47.0 tok/s` 短程 / `39.5 tok/s` 43K）。显式配置 **`STRATA_RAM_KEEP_GIB=0` + `STRATA_RESIDENT_HEADROOM_GIB=2` + `STRATA_ARENA_PIN_GIB=7`** 后，即可把专家区保留在内存+虚拟内存提交中（`256K` 剩余 `7.8 GiB` Commit，稳健无警告；`512K` 剩余 `6.0 GiB` Commit，建议后台少开大软件），`256K` 全程实测 **`88.0–109.4 tok/s`**、`352K` 仍达 **`67.9 tok/s`**（温度 `49–55 °C`）。若 ModelScope 仓库更新导致与旧版固定哈希不一致，可通过 `strata install --gguf-dir`（设 `STRATA_INSTALL_DIR=<STRATA_HOME>\terminal\current`）直接导入已校验的本地 GGUF。
 
 ### 2. `512K` 下 `--pcie-frac` 同场 A/B 对比
 
@@ -88,4 +92,6 @@
 - [`configs/qwen4-iq3_xxs-512k.json`](configs/qwen4-iq3_xxs-512k.json)：`512K`（`k8v4`）脱敏配置模板
 - [`configs/qwen4-iq3_xxs-256k.json`](configs/qwen4-iq3_xxs-256k.json)：`256K`（`int8`）脱敏配置模板
 - [`configs/qwen4-iq3_xxs-128k.json`](configs/qwen4-iq3_xxs-128k.json)：`128K`（`int8`）脱敏配置模板
-- [`scripts/Start-AI.cmd`](scripts/Start-AI.cmd)：Windows 交互式数字菜单启动脚本（内置 `512K` / `256K` / `128K` / `256K+视觉` 全套最新调优参数与 `2500` 端口，并保留 ComfyUI / LM Studio、状态查看与停止入口，按本机路径修改开头变量即可）
+- [`configs/qwen4-iq4_xs-256k.json`](configs/qwen4-iq4_xs-256k.json)：`UD-IQ4_XS` 更高精度 Q4 `256K`（`int8`）脱敏配置模板
+- [`configs/qwen4-iq4_xs-512k.json`](configs/qwen4-iq4_xs-512k.json)：`UD-IQ4_XS` 更高精度 Q4 `512K`（`k8v4`）脱敏配置模板
+- [`scripts/Start-AI.cmd`](scripts/Start-AI.cmd)：Windows 交互式数字菜单启动脚本（保留 `IQ3_XXS` `[1]~[4]`、ComfyUI/LM Studio、状态/停止，并新增 `UD-IQ4_XS` `[9]` `256K` / `[10]` `512K`、动态匹配新版引擎 `rocm\bin`、开启 `STRATA_NO_ACQUIRE=1` 与 `2500` 端口）

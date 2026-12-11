@@ -59,6 +59,10 @@ All runs: greedy sampling (`temperature=0.0`), `reasoning_effort=off`, `mtp-rt` 
 | **512K (`k8v4`)** | 18.1 s | 5,633 slots (7.26 GiB) | **112.5 tok/s** | **404K**: **1,527.1 tok/s** (264.7 s) | **82.3 tok/s** | **0.241 s** TTFT / **88.4 tok/s** |
 | **256K (`int8`)** | 15–18 s | 6,118 slots (7.89 GiB) | **130.1–133.7 tok/s** | **177K**: **1,501.4 tok/s** (117.8 s)<br>**202K** (`spec=4`): **1,495.0 tok/s** (135.2 s) | **106.4–111.0 tok/s** | **0.195 s** TTFT / **102.4 tok/s** |
 | **128K (`int8`)** | 16.1 s | 6,077 slots (7.84 GiB) | **117.1–130.0 tok/s** | **101K**: **2,244.9 tok/s** (45.0 s) | **113.7 tok/s** | — |
+| **UD-IQ4_XS 256K (`int8`)** | ~20 s | 4,382 slots (6.95 GiB) | **88.0 tok/s** | **43K**: **1,493.8 tok/s**<br>**188K**: **1,614.6 tok/s** (117.5 s) | **88.0–94.6 tok/s** | **1.197 s** total / **109.4 tok/s** |
+| **UD-IQ4_XS 512K (`k8v4`)** | ~22 s | 4,174 slots (6.62 GiB) | **90.7 tok/s** | **352K**: **1,067.1 tok/s** (330.4 s) | **67.9 tok/s** | — |
+
+> **UD-IQ4_XS on 32 GB RAM (`engine 0.1.76`, `STRATA_RAM_KEEP_GIB=0`, `STRATA_RESIDENT_HEADROOM_GIB=2`, `STRATA_ARENA_PIN_GIB=7`)**: Without overriding `STRATA_RAM_KEEP_GIB` (default `7`), the `23.25 GiB` expert arena falls back to unbuffered SSD reads (`47.0 tok/s` short / `39.5 tok/s` at 43K). Overriding `STRATA_RAM_KEEP_GIB=0` + `STRATA_ARENA_PIN_GIB=7` keeps the arena in RAM + Windows commit (`7.8 GiB` commit left at `256K`, `6.0 GiB` commit left at `512K`), lifting throughput to **88–109.4 tok/s** at `256K` (`49 °C`, `138 W`) and **67.9 tok/s** at `352K` (`55 °C`, `217 W`). If ModelScope's GGUF hash differs from Strata's pinned HF hash, fetch from ModelScope and pass `--gguf-dir` via `strata install` (`STRATA_INSTALL_DIR=<STRATA_HOME>\terminal\current`).
 
 ### `--pcie-frac` A/B Sweep (on `512K` preset)
 
@@ -76,4 +80,6 @@ All runs: greedy sampling (`temperature=0.0`), `reasoning_effort=off`, `mtp-rt` 
 - [`configs/qwen4-iq3_xxs-512k.json`](configs/qwen4-iq3_xxs-512k.json): Sanitized `512K` (`k8v4`) config template.
 - [`configs/qwen4-iq3_xxs-256k.json`](configs/qwen4-iq3_xxs-256k.json): Sanitized `256K` (`int8`) config template.
 - [`configs/qwen4-iq3_xxs-128k.json`](configs/qwen4-iq3_xxs-128k.json): Sanitized `128K` (`int8`) config template.
-- [`scripts/Start-AI.cmd`](scripts/Start-AI.cmd): Unified Windows CMD menu launcher (`512K` / `256K` / `128K` / `256K+Vision` on port `2500`, optional ComfyUI/LM Studio shortcuts, status, and stop).
+- [`configs/qwen4-iq4_xs-256k.json`](configs/qwen4-iq4_xs-256k.json): Sanitized `UD-IQ4_XS` `256K` (`int8`) higher-quality Q4 config template.
+- [`configs/qwen4-iq4_xs-512k.json`](configs/qwen4-iq4_xs-512k.json): Sanitized `UD-IQ4_XS` `512K` (`k8v4`) config template.
+- [`scripts/Start-AI.cmd`](scripts/Start-AI.cmd): Unified Windows CMD menu launcher (`IQ3_XXS` `512K/256K/128K/256K+Vision`, `IQ4_XS` `256K/512K` on port `2500`, dynamic `rocm\bin` discovery, `STRATA_NO_ACQUIRE=1`, optional ComfyUI/LM Studio shortcuts, status, and stop).
