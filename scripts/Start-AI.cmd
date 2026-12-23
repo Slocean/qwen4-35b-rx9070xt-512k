@@ -28,7 +28,7 @@ set "STRATA_HIP_WMMA=1"
 set "STRATA_HIPBLASLT_TABLE=on"
 
 set "ROCM_BIN="
-for /f "delims=" %%D in ('dir /b /ad /on "%STRATA_COMPONENTS_DIR%\shapes\q4_lite\engine\*-hip-rx9070" 2^>nul') do (
+for /f "delims=" %%D in ('dir /b /ad /on "%STRATA_COMPONENTS_DIR%\shapes\q4_lite\engine\*-windows-x86_64-hip*" 2^>nul') do (
     if exist "%STRATA_COMPONENTS_DIR%\shapes\q4_lite\engine\%%D\rocm\bin" set "ROCM_BIN=%STRATA_COMPONENTS_DIR%\shapes\q4_lite\engine\%%D\rocm\bin"
 )
 set "STRATA_BIN=%STRATA_HOME%\terminal\current\bin"
@@ -58,6 +58,10 @@ echo   [8] Stop running Strata server
 echo.
 echo   [9] Qwen4-IQ4_XS   256K Higher-Quality Q4     (int8, 88-109 tok/s, Recommended Q4)
 echo  [10] Qwen4-IQ4_XS   512K Higher-Quality Q4     (k8v4, 68-90 tok/s, Tight 32GB Commit)
+echo.
+echo  [11] Muse-Glimmer 1.5 30B IQ3_XXS 128K         (11.86G GPU+DF2, short ~62 tok/s e2e)
+echo  [12] Muse-Glimmer 1.5 30B IQ3_XXS 256K         (Rec! 12.37G, PP 1005-1072, Dec 29-68 tok/s)
+echo  [13] Muse-Glimmer 1.5 30B IQ3_XXS 512K         (Exp RoPE^>256K, 13.06G, PP 434-539, Dec 29-72)
 echo   [0] Exit
 echo.
 echo   API: http://127.0.0.1:%STRATA_PORT%/v1   Web UI: http://127.0.0.1:%STRATA_PORT%/
@@ -75,6 +79,9 @@ if "%choice%"=="7" goto strata_status
 if "%choice%"=="8" goto strata_stop
 if "%choice%"=="9" goto qwen4_iq4_256k
 if "%choice%"=="10" goto qwen4_iq4_512k
+if "%choice%"=="11" goto glimmer_iq3_xxs_128k
+if "%choice%"=="12" goto glimmer_iq3_xxs_256k
+if "%choice%"=="13" goto glimmer_iq3_xxs_512k
 if "%choice%"=="0" goto end
 
 echo.
@@ -151,6 +158,45 @@ set "STRATA_RESIDENT_HEADROOM_GIB=2"
 set "STRATA_ARENA_PIN_GIB=7"
 call "%STRATA_CMD%" launch --stop >nul 2>&1
 call "%STRATA_CMD%" serve --profile "%STRATA_LAUNCH_DIR%\qwen4-iq4_xs-512k.json" --host 127.0.0.1 --port %STRATA_PORT% --parallel 1
+pause
+goto menu
+
+:glimmer_iq3_xxs_128k
+echo.
+echo Starting Meta Muse-Glimmer 1.5 30B GSQ-RCO-IQ3_XXS (128K, 11.86 GiB GPU, chunk=1024, DF2+Suffix, CPU Vision)...
+echo Measured: short ~61.8 tok/s e2e (incl. prompt + reasoning). Served id: "glimmer-gsq-rco-iq3_xxs" (keep --parallel 1 serial).
+set "STRATA_RAM_KEEP_GIB="
+set "STRATA_RESIDENT_HEADROOM_GIB="
+set "STRATA_ARENA_PIN_GIB="
+call "%STRATA_CMD%" launch --stop >nul 2>&1
+call "%STRATA_CMD%" launch --preset "Glimmer-IQ3_XXS-128K" --port %STRATA_PORT% --restart --yes
+pause
+goto menu
+
+:glimmer_iq3_xxs_256k
+echo.
+echo Starting Meta Muse-Glimmer 1.5 30B GSQ-RCO-IQ3_XXS (256K Recommended, 12.37 GiB GPU, chunk=1024, DF2+Suffix, CPU Vision)...
+echo Measured: short 67.7 tok/s dec | 15K PP 1071.7 / Dec 61.6 tok/s | 60K PP 1005.1 / Dec 28.6 tok/s.
+echo Served id: "glimmer-gsq-rco-iq3_xxs" (keep --parallel 1 serial).
+set "STRATA_RAM_KEEP_GIB="
+set "STRATA_RESIDENT_HEADROOM_GIB="
+set "STRATA_ARENA_PIN_GIB="
+call "%STRATA_CMD%" launch --stop >nul 2>&1
+call "%STRATA_CMD%" launch --preset "Glimmer-IQ3_XXS-256K" --port %STRATA_PORT% --restart --yes
+pause
+goto menu
+
+:glimmer_iq3_xxs_512k
+echo.
+echo Starting Meta Muse-Glimmer 1.5 30B GSQ-RCO-IQ3_XXS (512K EXPERIMENTAL RoPE ^> 256K trained window, 13.06 GiB GPU)...
+echo Note: engine shrinks chunk=1024 -^> 256 and swa_ring=3072 -^> 2304; long-prompt PP drops ~50%%-57%%.
+echo Measured: short 71.5 tok/s dec | 15K PP 539.4 / Dec 64.1 tok/s | 60K PP 434.4 / Dec 29.3 tok/s.
+echo Served id: "glimmer-gsq-rco-iq3_xxs" (keep --parallel 1 serial).
+set "STRATA_RAM_KEEP_GIB="
+set "STRATA_RESIDENT_HEADROOM_GIB="
+set "STRATA_ARENA_PIN_GIB="
+call "%STRATA_CMD%" launch --stop >nul 2>&1
+call "%STRATA_CMD%" launch --preset "Glimmer-IQ3_XXS-512K" --port %STRATA_PORT% --restart --yes
 pause
 goto menu
 
