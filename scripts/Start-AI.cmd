@@ -62,6 +62,8 @@ echo.
 echo  [11] Muse-Glimmer 1.5 30B IQ3_XXS 128K         (11.86G GPU+DF2, short ~62 tok/s e2e)
 echo  [12] Muse-Glimmer 1.5 30B IQ3_XXS 256K         (Rec! 12.37G, PP 1005-1072, Dec 29-68 tok/s)
 echo  [13] Muse-Glimmer 1.5 30B IQ3_XXS 512K         (Exp RoPE^>256K, 13.06G, PP 434-539, Dec 29-72)
+echo.
+echo  [14] Qwen4-Q4_K_S-Abliterated 256K Uncensored  (4.5bpw Abiray+Q8 PLE, short ~29 tok/s @16G free RAM)
 echo   [0] Exit
 echo.
 echo   API: http://127.0.0.1:%STRATA_PORT%/v1   Web UI: http://127.0.0.1:%STRATA_PORT%/
@@ -82,6 +84,7 @@ if "%choice%"=="10" goto qwen4_iq4_512k
 if "%choice%"=="11" goto glimmer_iq3_xxs_128k
 if "%choice%"=="12" goto glimmer_iq3_xxs_256k
 if "%choice%"=="13" goto glimmer_iq3_xxs_512k
+if "%choice%"=="14" goto qwen4_q4_ks_abl_256k
 if "%choice%"=="0" goto end
 
 echo.
@@ -197,6 +200,19 @@ set "STRATA_RESIDENT_HEADROOM_GIB="
 set "STRATA_ARENA_PIN_GIB="
 call "%STRATA_CMD%" launch --stop >nul 2>&1
 call "%STRATA_CMD%" launch --preset "Glimmer-IQ3_XXS-512K" --port %STRATA_PORT% --restart --yes
+pause
+goto menu
+
+:qwen4_q4_ks_abl_256k
+echo.
+echo Starting Qwen4-35B-A3B GSQ-RCO-Q4_K_S-abliterated (256K Uncensored, 4.50 bpw Abiray + Q8_0 PLE, int8 KV)...
+echo Measured: short ~29.1 tok/s dec (TTFT 1.54s) when ~16 GiB RAM free (free more RAM to reduce SSD reads).
+echo Served id: "qwen4-35b-a3b-gsq-rco-q4_k_s-abliterated".
+set "STRATA_RAM_KEEP_GIB="
+set "STRATA_RESIDENT_HEADROOM_GIB="
+set "STRATA_ARENA_PIN_GIB="
+call "%STRATA_CMD%" launch --stop >nul 2>&1
+call "%STRATA_CMD%" launch --preset "Qwen4-Q4_K_S-Abliterated-256K" --port %STRATA_PORT% --restart --yes
 pause
 goto menu
 
