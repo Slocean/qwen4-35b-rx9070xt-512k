@@ -206,10 +206,10 @@ goto menu
 :qwen4_q4_ks_abl_256k
 echo.
 echo Starting Qwen4-35B-A3B GSQ-RCO-Q4_K_S-abliterated (256K Uncensored, 4.50 bpw Abiray + Q8_0 PLE, int8 KV)...
-echo Measured: short ~29.1 tok/s dec (TTFT 1.54s) when ~16 GiB RAM free (free more RAM to reduce SSD reads).
+echo Measured 0.1.98: short ~25.1 tok/s dec (TTFT 3.09s, 2.81 GiB RAM + fast PCIe DMA, #10781/#12265 fixed).
 echo Served id: "qwen4-35b-a3b-gsq-rco-q4_k_s-abliterated".
-set "STRATA_RAM_KEEP_GIB="
-set "STRATA_RESIDENT_HEADROOM_GIB="
+set "STRATA_RAM_KEEP_GIB=0"
+set "STRATA_RESIDENT_HEADROOM_GIB=0"
 set "STRATA_ARENA_PIN_GIB="
 call "%STRATA_CMD%" launch --stop >nul 2>&1
 call "%STRATA_CMD%" launch --preset "Qwen4-Q4_K_S-Abliterated-256K" --port %STRATA_PORT% --restart --yes
